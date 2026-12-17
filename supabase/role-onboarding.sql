@@ -262,4 +262,35 @@ end $$;
 revoke all on function public.admin_role_application_review(uuid,text,text) from public;
 grant execute on function public.admin_role_application_review(uuid,text,text) to authenticated;
 
+create or replace function public.profile_update(p_username text,p_display_name text,p_bio text,p_area text)
+returns void
+language plpgsql security definer set search_path = '' as $$
+declare next_username text;
+begin
+  if auth.uid() is null then raise exception 'Sign in to update your profile'; end if;
+  next_username := lower(trim(coalesce(p_username,'')));
+  if next_username !~ '^[a-z0-9_]{3,24}$' then
+    raise exception 'Username must be 3–24 lowercase letters, numbers, or underscores';
+  end if;
+  if length(trim(coalesce(p_display_name,'')))>60
+     or length(trim(coalesce(p_bio,'')))>300
+     or length(trim(coalesce(p_area,'')))>80 then
+    raise exception 'Profile details exceed the allowed length';
+  end if;
+  begin
+    update public.profiles
+    set username=next_username,display_name=trim(coalesce(p_display_name,'')),
+      bio=trim(coalesce(p_bio,'')),area=trim(coalesce(p_area,''))
+    where id=auth.uid();
+  exception when unique_violation then
+    raise exception 'That username is already taken. Choose another.';
+  end;
+  if not found then raise exception 'Profile not found'; end if;
+  update public.posts
+  set payload=jsonb_set(payload,'{reporter}',to_jsonb(next_username),true)
+  where owner_id=auth.uid();
+end $$;
+revoke all on function public.profile_update(text,text,text,text) from public;
+grant execute on function public.profile_update(text,text,text,text) to authenticated;
+
 notify pgrst,'reload schema';
