@@ -1,6 +1,6 @@
 # PawMap Bengaluru — React V5
 
-Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The map uses real geographic coordinates and CARTO Voyager raster tiles when a basemaps key is configured, with OpenStreetMap raster tiles as a no-key fallback. No schematic map is substituted if tiles are unavailable.
+Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The app map uses MapLibre GL with Protomaps vector tiles read directly from a `.pmtiles` archive, falling back to CARTO Voyager and then OpenStreetMap raster tiles. No schematic map is substituted if tiles are unavailable.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. `npm run build` creates a deployable `dist/` directory. `preview.html` is a self-contained React demonstration (open in a browser; network access is still necessary for the map). The preview does not need npm and runs in local-only mode.
+Open the localhost URL printed by Vite. `npm run build` creates a deployable `dist/` directory. `preview.html` is a self-contained React demonstration (open in a browser; network access is still necessary for the map). The preview does not need npm and runs in local-only mode; the production app uses MapLibre GL while the standalone preview retains its lightweight raster-map renderer.
 
 ## Local mode (default)
 
@@ -26,11 +26,32 @@ Open the localhost URL printed by Vite. `npm run build` creates a deployable `di
 
 This source includes a basic multi-user posting backend integration (not a hosted or verified production deployment).
 
-1. Create a Supabase project. Run `supabase/schema.sql` in its SQL Editor in a new database. The SQL creates posts and public profiles, required-field checks, unique usernames, signup and author-binding triggers, and row-level security policies: public read, authenticated insert, owner-only update and delete. Existing V3 databases require a profile backfill before applying the new foreign key. Use a fresh project for this demo. It also checks coordinate precision and payload size. Review and test policies before launch.
-2. Enable email/password sign-in in Authentication. Configure email confirmation and allowed site URLs. Configure production email delivery as needed.
-3. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_CARTO_API_KEY` as environment variables in Vercel's project settings (for local development, put them in an ignored `.env.local`). The app also accepts these values through `public/pawmap-config.js`; environment variables take precedence. The CARTO key is visible in browser tile requests by design: restrict it to your production and preview hostnames in CARTO's Basemaps dashboard. **Only use the public Supabase anon/publishable key; never put a service-role or secret key in frontend code or Vercel's client-exposed `VITE_` variables.**
+1. Create a Supabase project. Run `supabase/schema.sql` in its SQL Editor in a new database. The SQL creates posts and public profiles, required-field checks, unique usernames, signup and author-binding triggers, and row-level security policies. Public users can read visible posts; owners can manage their posts; admins can hide/delete posts and suspend posting. Existing V3 databases require a profile backfill before applying the new foreign key. Use a fresh project for this demo. It also checks coordinate precision and payload size. Review and test policies before launch.
+2. Enable email/password and Google sign-in in Supabase Authentication. For Google, create a Google OAuth client and set its authorized redirect URI to `https://<your-project-ref>.supabase.co/auth/v1/callback`; enter the client ID and secret only in Supabase's Google provider settings. Configure email confirmation and allowed site URLs.
+3. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_CARTO_API_KEY` as environment variables in Vercel's project settings (for local development, put them in an ignored `.env.local`). `VITE_PROTOMAPS_URL` is optional; the app defaults to the pinned Protomaps `.pmtiles` build. The app also accepts values through `public/pawmap-config.js`; environment variables take precedence. The CARTO key is only used as a fallback and is visible in browser tile requests by design: restrict it to your production and preview hostnames in CARTO's Basemaps dashboard. **Only use the public Supabase anon/publishable key; never put a service-role or secret key in frontend code or Vercel's client-exposed `VITE_` variables.**
 4. Deploy the project on Vercel. The Vercel build reads the environment variables and the UI switches into shared mode, hiding fictional seed cases. Users sign in, publish and manage their own posts. Public users can browse without signing in. Feed refreshes every 30 seconds; it currently loads up to 1,000 latest posts.
 5. Test with two real accounts: A publishes; B can read but cannot update/delete A's posts, including direct API requests. Verify persistence after refresh and on another device. Test RLS and email confirmation before public use.
+
+### Private admin access
+
+The `/harsh` route is only a sign-in entry point; authorization is enforced by Supabase RPCs and row-level security, not by the URL. Add these redirect URLs under Supabase Authentication → URL Configuration (replace the host):
+
+- `https://YOUR_VERCEL_DOMAIN/`
+- `https://YOUR_VERCEL_DOMAIN/harsh`
+- `http://localhost:5173/`
+- `http://localhost:5173/harsh` for local development
+
+After signing up with the Google account that should administer the project, run this once in the Supabase SQL Editor, replacing the placeholder with that account's email:
+
+```sql
+update public.profiles p
+set is_admin = true
+from auth.users u
+where p.id = u.id
+  and lower(u.email) = lower('YOUR_ADMIN_EMAIL');
+```
+
+Confirm exactly one profile was updated. Do not put an email allowlist or service-role key in frontend code. Admins can hide/restore or delete posts and suspend/restore posting access. Suspension does not disable login or delete an account. The SQL schema restricts profile reads so admin/suspension flags are not exposed through public profile queries.
 
 Shared mode stores compressed photos within post JSON for prototype simplicity. For a real launch, move photos to object storage with strict policies, moderate uploads, add geospatial indexing/pagination, abuse prevention and rate limiting, account recovery, real case-specific messaging, notification delivery, reporting/moderation, organisation verification, and restricted coordinate sharing where appropriate. Assistance requests/bookmarks remain local; this code does not dispatch rescuers or deliver adoption applications. Exact animal coordinates are intentionally not collected into the shared database. Do not use the product as an emergency service.
 
@@ -38,7 +59,7 @@ Shared mode stores compressed photos within post JSON for prototype simplicity. 
 
 Vercel uses `npm run build` and serves the generated `dist/` folder. Add all three variables to the Vercel project's Production (and Preview/Development if needed) environment, then redeploy whenever the values change.
 
-OpenStreetMap contributors provide the basemap. Public tile endpoints have usage rules and no guaranteed SLA. Before scaling, configure a compliant hosted tile provider or self-hosted tile infrastructure and consider a mature map SDK for full pinch-zoom/inertia. This build implements a custom Web Mercator raster camera with fractional zoom animation; it does not claim measured frame rates across devices. The public preview requests real tiles but cannot render them if network access is blocked.
+MapLibre GL reads Protomaps vector tiles with HTTP range requests from a single PMTiles archive, then falls back to CARTO Voyager (if configured) and OpenStreetMap raster tiles on errors. The default is Protomaps' public Source Cooperative mirror. Protomaps discourages cross-origin hotlinking for production, so copy the archive to your own object storage/CDN and set `VITE_PROTOMAPS_URL` before a public launch. The standalone preview requests real tiles but cannot render them if network access is blocked.
 
 ## Validation performed
 
@@ -49,11 +70,13 @@ Browser tests against the self-contained build: initial sample rendering, create
 - Map fills the entire viewport. Floating top search/account bar, side category rail (horizontal on mobile), optional case list, filters, and compact detail panels.
 - Dark Matter map tiles from CARTO; proper OpenStreetMap and CARTO attribution. Check the tile provider's terms and arrange suitable production hosting before launching at scale.
 - Account required to publish in either mode. Public profiles expose username, display name, bio, general locality, joined date, and post history with active/closed filters and outcome counts. Author links open profiles, and profile posts can be displayed directly on the map. No public email field.
-- Local demo accounts and posts persist in the current browser. Production mode uses Supabase email/password signup with username metadata. Only owners may edit posts or profiles. The backend schema binds author handles server-side.
+- Local demo accounts and posts persist in the current browser. Production mode uses Supabase email/password and Google signup with username metadata. Only owners may edit posts or profiles. The backend schema binds author handles server-side.
 - Tests: React transpilation and Chromium UI checks with simulated browser storage and crypto passed for full-viewport desktop/mobile layout, signup gate, demo signup, publishing a rescue, author links, profile edit, and hiding edit controls after logout. Real tile requests, live Supabase policies, actual Web Crypto in a secure browser context, and npm production builds were not verified in the restricted environment. Assistance/adoption requests remain local simulations.
 
 ## V5 — Atlas layout
 
-The map occupies the full viewport with detached brand, search and account controls, a slim floating category rail, optional results, a near-black neutral palette and map-interactive desktop detail/profile panels. On mobile, case details and profiles open as bottom sheets. The map uses CARTO Voyager raster tiles with a retry control when `VITE_CARTO_API_KEY` is configured, otherwise it uses genuine OpenStreetMap raster tiles darkened with CSS; it never substitutes a synthetic map. Wheel zoom uses moderate fractional increments for responsive navigation. Profile links use `#/u/username`, and users can search by username. Local profile links only work where the local account exists; shared profiles become accessible to other users after the Supabase deployment is configured. V4 local data and schema remain compatible.
+The map occupies the full viewport with detached brand, search and account controls, a slim floating category rail, optional results, a near-black neutral palette and map-interactive desktop detail/profile panels. On mobile, case details and profiles open as bottom sheets. The production map uses MapLibre GL with Protomaps `.pmtiles` vector data, CARTO/OSM fallbacks, and a retry control. Wheel zoom is tuned for responsive navigation. Profile links use `#/u/username`, and users can search by username. Local profile links only work where the local account exists; shared profiles become accessible to other users after the Supabase deployment is configured. V4 local data and schema remain compatible.
 
 V5 browser regression checks passed for full viewport coverage at desktop and mobile widths, collapsed initial feed, requests to both tile endpoints, signup-to-publish, username attribution, profile editing, owner-only UI, public profile deep links and username search. These checks used simulated browser storage and Web Crypto because direct file navigation was blocked by the test environment. The external tile requests were intercepted; actual imagery and a live Supabase backend remain unverified. No new production security or performance guarantees are implied.
+
+The app's map renderer is MapLibre GL with Protomaps vector tiles loaded via PMTiles HTTP range requests, a CARTO Voyager fallback, and an OpenStreetMap raster fallback. Wheel zoom uses a moderated rate, the vector tile cache is bounded, and label fades are disabled for quicker visual response. The standalone `preview.html` still uses the original raster renderer and is not an exact rendering test for the production map.
