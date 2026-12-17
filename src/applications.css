@@ -1,0 +1,34 @@
+.responsible-applications{margin:0 0 16px}
+.role-application-form{display:grid;gap:12px;margin-top:18px}
+.role-application-form>.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.role-application-form .field textarea{min-height:84px;resize:vertical}
+.role-intro{margin:0;color:#aab3ba;font-size:12px;line-height:1.55}
+.role-application-status{margin-top:24px;padding-top:16px;border-top:1px solid #30373d}
+.role-application-status h3{margin:0 0 12px;font-size:15px}
+.role-status-card{display:grid;gap:6px;padding:12px 0;border-top:1px solid #30373d}
+.role-status-card>div{display:flex;align-items:center;gap:8px}
+.role-status-card small{color:#aab3ba}
+.role-status-card p{margin:2px 0 0;color:#c4ceca;font-size:12px;line-height:1.5}
+.verification-badge.approved{border-color:#345342;background:#1a3023;color:#a8f5cb}
+.verification-badge.pending{border-color:#665630;background:#302819;color:#f2d89a}
+.verification-badge.rejected{border-color:#633b3b;background:#321f20;color:#efaaa6}
+.organization-review-card>p{margin:8px 0;color:#546259;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.role-review-section{margin-top:24px}
+.role-review-card{margin-top:12px;padding:16px;border:1px solid #e3e8df;border-radius:12px;background:#fbfcf9}
+.role-review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.role-review-heading>div:first-child{display:grid;justify-items:start;gap:5px}
+.role-review-heading h3{margin:3px 0;font-size:16px}
+.role-review-card .eyebrow{color:#738177}
+.role-review-contact{display:grid;gap:5px;margin:12px 0;padding:11px;border-radius:9px;background:#f0f3ed;color:#435249;font-size:12px;overflow-wrap:anywhere}
+.role-review-card>p{margin:10px 0;color:#435249;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.role-review-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.role-review-card dl>div{padding:9px;border-radius:8px;background:#f0f3ed;overflow-wrap:anywhere}
+.role-review-card dt{color:#738177;font-size:10px;text-transform:capitalize}
+.role-review-card dd{margin:4px 0 0;color:#203b31;font-size:12px;white-space:pre-wrap}
+.role-review-card .field{margin:12px 0}
+@media(max-width:700px){
+  .role-application-form>.form-grid,.role-review-card dl{grid-template-columns:1fr}
+  .role-review-heading{flex-direction:column}
+  .role-review-heading .admin-actions{width:100%}
+  .role-review-heading .admin-actions button{flex:1}
+}
