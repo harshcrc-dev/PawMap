@@ -1,6 +1,6 @@
 # PawMap Bengaluru — React V5
 
-Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The map uses real geographic coordinates and CARTO Dark Matter raster tiles based on OpenStreetMap. No schematic map is substituted if tiles are unavailable.
+Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The map uses real geographic coordinates and CARTO Dark Matter raster tiles when a basemaps key is configured, with OpenStreetMap raster tiles as a no-key fallback. No schematic map is substituted if tiles are unavailable.
 
 ## Run
 
@@ -28,7 +28,7 @@ This source includes a basic multi-user posting backend integration (not a hoste
 
 1. Create a Supabase project. Run `supabase/schema.sql` in its SQL Editor in a new database. The SQL creates posts and public profiles, required-field checks, unique usernames, signup and author-binding triggers, and row-level security policies: public read, authenticated insert, owner-only update and delete. Existing V3 databases require a profile backfill before applying the new foreign key. Use a fresh project for this demo. It also checks coordinate precision and payload size. Review and test policies before launch.
 2. Enable email/password sign-in in Authentication. Configure email confirmation and allowed site URLs. Configure production email delivery as needed.
-3. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables in Vercel's project settings (for local development, put them in an ignored `.env.local`). The app also accepts these values through `public/pawmap-config.js` for static previews; environment variables take precedence. **Only use the public anon/publishable key; never put a service-role or secret key in frontend code or Vercel's client-exposed `VITE_` variables.**
+3. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_CARTO_API_KEY` as environment variables in Vercel's project settings (for local development, put them in an ignored `.env.local`). The app also accepts these values through `public/pawmap-config.js`; environment variables take precedence. The CARTO key is visible in browser tile requests by design: restrict it to your production and preview hostnames in CARTO's Basemaps dashboard. **Only use the public Supabase anon/publishable key; never put a service-role or secret key in frontend code or Vercel's client-exposed `VITE_` variables.**
 4. Deploy the project on Vercel. The Vercel build reads the environment variables and the UI switches into shared mode, hiding fictional seed cases. Users sign in, publish and manage their own posts. Public users can browse without signing in. Feed refreshes every 30 seconds; it currently loads up to 1,000 latest posts.
 5. Test with two real accounts: A publishes; B can read but cannot update/delete A's posts, including direct API requests. Verify persistence after refresh and on another device. Test RLS and email confirmation before public use.
 
@@ -36,7 +36,7 @@ Shared mode stores compressed photos within post JSON for prototype simplicity. 
 
 ## Map and deployment
 
-Vercel uses `npm run build` and serves the generated `dist/` folder. Add both Supabase variables to the Vercel project's Production (and Preview/Development if needed) environment, then redeploy whenever the values change.
+Vercel uses `npm run build` and serves the generated `dist/` folder. Add all three variables to the Vercel project's Production (and Preview/Development if needed) environment, then redeploy whenever the values change.
 
 OpenStreetMap contributors provide the basemap. Public tile endpoints have usage rules and no guaranteed SLA. Before scaling, configure a compliant hosted tile provider or self-hosted tile infrastructure and consider a mature map SDK for full pinch-zoom/inertia. This build implements a custom Web Mercator raster camera with fractional zoom animation; it does not claim measured frame rates across devices. The public preview requests real tiles but cannot render them if network access is blocked.
 
@@ -54,6 +54,6 @@ Browser tests against the self-contained build: initial sample rendering, create
 
 ## V5 — Atlas layout
 
-The map occupies the full viewport with detached brand, search and account controls, a slim floating category rail, optional results, a near-black neutral palette and map-interactive desktop detail/profile panels. On mobile, case details and profiles open as bottom sheets. The tile-provider retry switches between CARTO Dark Matter and genuine OpenStreetMap raster tiles (darkened with CSS); it never substitutes a synthetic map. Profile links use `#/u/username`, and users can search by username. Local profile links only work where the local account exists; shared profiles become accessible to other users after the Supabase deployment is configured. V4 local data and schema remain compatible.
+The map occupies the full viewport with detached brand, search and account controls, a slim floating category rail, optional results, a near-black neutral palette and map-interactive desktop detail/profile panels. On mobile, case details and profiles open as bottom sheets. The map uses CARTO Dark Matter raster tiles with a retry control when `VITE_CARTO_API_KEY` is configured, otherwise it uses genuine OpenStreetMap raster tiles darkened with CSS; it never substitutes a synthetic map. Profile links use `#/u/username`, and users can search by username. Local profile links only work where the local account exists; shared profiles become accessible to other users after the Supabase deployment is configured. V4 local data and schema remain compatible.
 
 V5 browser regression checks passed for full viewport coverage at desktop and mobile widths, collapsed initial feed, requests to both tile endpoints, signup-to-publish, username attribution, profile editing, owner-only UI, public profile deep links and username search. These checks used simulated browser storage and Web Crypto because direct file navigation was blocked by the test environment. The external tile requests were intercepted; actual imagery and a live Supabase backend remain unverified. No new production security or performance guarantees are implied.

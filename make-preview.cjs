@@ -1,7 +1,7 @@
 // Run with TypeScript available (npm install --no-save typescript) and React UMD files supplied.
 const fs=require('fs'),path=require('path');
 const ts=require(process.env.TYPESCRIPT_PATH||'typescript');
-const src=fs.readFileSync(path.join(__dirname,'src/main.jsx'),'utf8').replace(/^import .*;\n/gm,'');
+const src=fs.readFileSync(path.join(__dirname,'src/main.jsx'),'utf8').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env\.VITE_[A-Z0-9_]+/g,'undefined');
 const data=fs.readFileSync(path.join(__dirname,'src/data.js'),'utf8').replace('export const','const');
 const compiled=ts.transpileModule('const {useState,useEffect,useMemo,useRef,useLayoutEffect}=React;\n'+data+'\n'+src,{compilerOptions:{jsx:ts.JsxEmit.React,target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.None},reportDiagnostics:true});
 if(compiled.diagnostics.length)throw Error(compiled.diagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,'\n')).join('\n'));
