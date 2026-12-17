@@ -1,6 +1,6 @@
 # PawMap Bengaluru — React V5
 
-Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The map uses real geographic coordinates and CARTO Dark Matter raster tiles when a basemaps key is configured, with OpenStreetMap raster tiles as a no-key fallback. No schematic map is substituted if tiles are unavailable.
+Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The map uses real geographic coordinates and CARTO Voyager raster tiles when a basemaps key is configured, with OpenStreetMap raster tiles as a no-key fallback. No schematic map is substituted if tiles are unavailable.
 
 ## Run
 
@@ -54,6 +54,6 @@ Browser tests against the self-contained build: initial sample rendering, create
 
 ## V5 — Atlas layout
 
-The map occupies the full viewport with detached brand, search and account controls, a slim floating category rail, optional results, a near-black neutral palette and map-interactive desktop detail/profile panels. On mobile, case details and profiles open as bottom sheets. The map uses CARTO Dark Matter raster tiles with a retry control when `VITE_CARTO_API_KEY` is configured, otherwise it uses genuine OpenStreetMap raster tiles darkened with CSS; it never substitutes a synthetic map. Profile links use `#/u/username`, and users can search by username. Local profile links only work where the local account exists; shared profiles become accessible to other users after the Supabase deployment is configured. V4 local data and schema remain compatible.
+The map occupies the full viewport with detached brand, search and account controls, a slim floating category rail, optional results, a near-black neutral palette and map-interactive desktop detail/profile panels. On mobile, case details and profiles open as bottom sheets. The map uses CARTO Voyager raster tiles with a retry control when `VITE_CARTO_API_KEY` is configured, otherwise it uses genuine OpenStreetMap raster tiles darkened with CSS; it never substitutes a synthetic map. Wheel zoom uses smaller quarter-level increments for slower navigation. Profile links use `#/u/username`, and users can search by username. Local profile links only work where the local account exists; shared profiles become accessible to other users after the Supabase deployment is configured. V4 local data and schema remain compatible.
 
 V5 browser regression checks passed for full viewport coverage at desktop and mobile widths, collapsed initial feed, requests to both tile endpoints, signup-to-publish, username attribution, profile editing, owner-only UI, public profile deep links and username search. These checks used simulated browser storage and Web Crypto because direct file navigation was blocked by the test environment. The external tile requests were intercepted; actual imagery and a live Supabase backend remain unverified. No new production security or performance guarantees are implied.

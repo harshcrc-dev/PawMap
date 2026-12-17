@@ -1011,8 +1011,8 @@ function MapView({ cases, selected, onSelect, picking, onPick, view, setView, ne
     function zoom(delta, at) { setView(v => { let nz = clamp(v.z + delta, 5, 19); if (nz === v.z)
         return v; if (!at)
         return { ...v, z: nz }; let c = project(v, v.z); let target = { x: c.x + at.x - size.w / 2, y: c.y + at.y - size.h / 2 }; let p = project(unproject(target, v.z), nz); return { ...unproject({ x: p.x - at.x + size.w / 2, y: p.y - at.y + size.h / 2 }, nz), z: nz }; }); }
-    useEffect(() => { const el = ref.current; const wheel = e => { e.preventDefault(); if (Date.now() - wheelAt.current < 110)
-        return; wheelAt.current = Date.now(); const b = el.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1 : -1, { x: e.clientX - b.left, y: e.clientY - b.top }); }; el.addEventListener('wheel', wheel, { passive: false }); return () => el.removeEventListener('wheel', wheel); }, [size.w, size.h]);
+    useEffect(() => { const el = ref.current; const wheel = e => { e.preventDefault(); if (Date.now() - wheelAt.current < 150)
+        return; wheelAt.current = Date.now(); const b = el.getBoundingClientRect(); zoom(e.deltaY < 0 ? 0.25 : -0.25, { x: e.clientX - b.left, y: e.clientY - b.top }); }; el.addEventListener('wheel', wheel, { passive: false }); return () => el.removeEventListener('wheel', wheel); }, [size.w, size.h]);
     function start(e) { if (e.button !== 0 || e.target.closest('button,a'))
         return; cancelAnimationFrame(frame.current); dragging.current = true; drag.current = { x: e.clientX, y: e.clientY, c: cp, z }; suppress.current = false; e.currentTarget.setPointerCapture(e.pointerId); }
     function move(e) { if (!drag.current)
@@ -1053,7 +1053,7 @@ function MapView({ cases, selected, onSelect, picking, onPick, view, setView, ne
                 zoom(1);
             else if (e.key === '-')
                 zoom(-1); } },
-            React.createElement("div", { className: "tile-layer", "aria-hidden": "true" }, tiles.map(t => React.createElement("img", { key: `${tileRetry}/${tz}/${t.xx}/${t.y}/${t.x}`, draggable: "false", alt: "", src: config.cartoKey ? `https://basemaps.cartocdn.com/rastertiles/dark_all/${tz}/${t.xx}/${t.y}.png?key=${encodeURIComponent(config.cartoKey)}` : `https://tile.openstreetmap.org/${tz}/${t.xx}/${t.y}.png`, className: config.cartoKey ? "" : "osm-dark", style: { left: t.x * 256 * scale - origin.x, top: t.y * 256 * scale - origin.y, width: 256 * scale + .2, height: 256 * scale + .2 }, onLoad: e => { e.currentTarget.style.visibility = 'visible'; setTileLoaded(true); }, onError: e => { e.currentTarget.style.visibility = 'hidden'; setTileError(true); } }))),
+            React.createElement("div", { className: "tile-layer", "aria-hidden": "true" }, tiles.map(t => React.createElement("img", { key: `${tileRetry}/${tz}/${t.xx}/${t.y}/${t.x}`, draggable: "false", alt: "", src: config.cartoKey ? `https://basemaps.cartocdn.com/rastertiles/voyager/${tz}/${t.xx}/${t.y}.png?key=${encodeURIComponent(config.cartoKey)}` : `https://tile.openstreetmap.org/${tz}/${t.xx}/${t.y}.png`, className: config.cartoKey ? "" : "osm-dark", style: { left: t.x * 256 * scale - origin.x, top: t.y * 256 * scale - origin.y, width: 256 * scale + .2, height: 256 * scale + .2 }, onLoad: e => { e.currentTarget.style.visibility = 'visible'; setTileLoaded(true); }, onError: e => { e.currentTarget.style.visibility = 'hidden'; setTileError(true); } }))),
             tileError && !tileLoaded && React.createElement("div", { className: "map-error" },
                 React.createElement(I, { name: "globe", size: 22 }),
                 React.createElement("strong", null, "Map tiles unavailable"),
