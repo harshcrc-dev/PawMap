@@ -262,7 +262,7 @@ end $$;
 revoke all on function public.admin_role_application_review(uuid,text,text) from public;
 grant execute on function public.admin_role_application_review(uuid,text,text) to authenticated;
 
-create or replace function public.profile_update(p_username text,p_display_name text,p_bio text,p_area text)
+create or replace function public.profile_update(p_username text,p_display_name text,p_bio text,p_area text,p_avatar_key text)
 returns void
 language plpgsql security definer set search_path = '' as $$
 declare next_username text;
@@ -277,10 +277,13 @@ begin
      or length(trim(coalesce(p_area,'')))>80 then
     raise exception 'Profile details exceed the allowed length';
   end if;
+  if coalesce(p_avatar_key,'') not in ('paw','dog','cat','bird','heart') then
+    raise exception 'Choose a supported profile avatar';
+  end if;
   begin
     update public.profiles
     set username=next_username,display_name=trim(coalesce(p_display_name,'')),
-      bio=trim(coalesce(p_bio,'')),area=trim(coalesce(p_area,''))
+      bio=trim(coalesce(p_bio,'')),area=trim(coalesce(p_area,'')),avatar_key=p_avatar_key
     where id=auth.uid();
   exception when unique_violation then
     raise exception 'That username is already taken. Choose another.';
@@ -290,7 +293,7 @@ begin
   set payload=jsonb_set(payload,'{reporter}',to_jsonb(next_username),true)
   where owner_id=auth.uid();
 end $$;
-revoke all on function public.profile_update(text,text,text,text) from public;
-grant execute on function public.profile_update(text,text,text,text) to authenticated;
+revoke all on function public.profile_update(text,text,text,text,text) from public;
+grant execute on function public.profile_update(text,text,text,text,text) to authenticated;
 
 notify pgrst,'reload schema';

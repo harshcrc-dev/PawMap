@@ -88,14 +88,16 @@ create table if not exists public.profiles (
   display_name text not null default '' check (char_length(display_name)<=60),
   bio text not null default '' check (char_length(bio)<=300),
   area text not null default '' check (char_length(area)<=80),
+  avatar_key text not null default 'paw' check (avatar_key in ('paw','dog','cat','bird','heart')),
   joined_at timestamptz not null default now()
 );
+alter table public.profiles add column if not exists avatar_key text not null default 'paw' check (avatar_key in ('paw','dog','cat','bird','heart'));
 alter table public.profiles add column if not exists is_admin boolean not null default false;
 alter table public.profiles add column if not exists is_suspended boolean not null default false;
 alter table public.profiles enable row level security;
 revoke all on public.profiles from anon, authenticated;
-grant select (id,username,display_name,bio,area,joined_at) on public.profiles to anon, authenticated;
-grant update (display_name,bio,area) on public.profiles to authenticated;
+grant select (id,username,display_name,bio,area,avatar_key,joined_at) on public.profiles to anon, authenticated;
+grant update (display_name,bio,area,avatar_key) on public.profiles to authenticated;
 drop policy if exists "read public profiles" on public.profiles;
 create policy "read public profiles" on public.profiles for select to anon, authenticated using (true);
 drop policy if exists "edit own profile" on public.profiles;
