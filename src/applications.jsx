@@ -59,8 +59,8 @@ function ApplicationFormField({field,value,onChange,organizations,disabled}){
   </ApplicationField>
 }
 
-export function ResponsibleRoleApplications({session,api,onSignIn}){
-  const [role,setRole]=useState('foster');
+export function ResponsibleRoleApplications({session,api,onSignIn,initialRole='foster'}){
+  const [role,setRole]=useState(initialRole);
   const [contact,setContact]=useState(emptyContact);
   const [details,setDetails]=useState({});
   const [applications,setApplications]=useState([]);
@@ -70,6 +70,14 @@ export function ResponsibleRoleApplications({session,api,onSignIn}){
   const [consent,setConsent]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+
+  useEffect(()=>{
+    setRole(initialRole);
+    setDetails({});
+    setConsent(false);
+    setError('');
+    setNotice('');
+  },[initialRole]);
 
   async function loadApplications(){
     if(!session){setApplications([]);return}

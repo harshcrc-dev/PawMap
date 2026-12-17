@@ -18,6 +18,8 @@ Open the localhost URL printed by Vite. `npm run build` creates a deployable `di
 - Ten clearly fictional sample cases and fictional author profiles. Browse without signing in. To post, create a local demo username and password (use a throwaway password). The demo uses salted PBKDF2 via Web Crypto; browser-local accounts are not a security boundary. Use localhost or HTTPS if the browser does not allow Web Crypto in a file preview.
 - Required fields, explicit unknown choices, date/number constraints, account-linked author handle, posting consent, location validation and up to four compressed photos. Graphic images are hidden until explicitly revealed.
 - Map marker placement, search, filters, clustering, native scroll, animated map camera, frame-limited dragging, responsive desktop/mobile UI, reduced-motion preferences.
+- Global search suggests matching post details, public member profiles, and Bengaluru localities; shared mode also searches verified organizations. Selecting a locality filters listings and centers the map.
+- The in-app Community panel links directly to showcases, adoption, foster, events, support, and services. Relevant searches and category views offer optional foster, adoption, or event-host applications.
 - Your posts can be edited, have their status and timeline updated, and be deleted with confirmation. Activity > Your posts shows all owned cases including closed cases.
 - Posts, bookmarks and simulated assistance requests are saved in localStorage on that browser. Storage is bounded by browser quota. Use a local development server for predictable persistence. No real rescue notifications are sent.
 - Animal locations are rounded to approximately 1 km before saving; only public welfare facilities may use exact coordinates. Do not submit private addresses, phone numbers, identifying information or real emergencies to this demonstration.
@@ -34,7 +36,7 @@ This source includes a basic multi-user posting backend integration (not a hoste
 
 ### Community and organization workflows
 
-- The `/community` page lists verified organizations and upcoming events. Organization applications collect a named contact, phone, email, operating address, PIN code, registration details, and experience.
+- The in-app Community panel offers focused paths into each part of the platform; the `/community` page contains the detailed verified-organization directory, upcoming events, and organization application form. Organization applications collect a named contact, phone, email, operating address, PIN code, registration details, and experience.
 - The same page accepts private applications to host events with a verified organization, foster, adopt, or offer pet products/services. Full addresses and phone numbers are exposed only to the applicant and authorized reviewers through protected RPCs; public directory entries show only service areas. Event-host approval grants organizer membership in the selected verified organization.
 - Members can change their unique username from their profile editor. Existing public post attribution is synchronized to the new handle.
 - Seller applications are limited to pet products and services, not live animal sales. PawMap does not process payments or transactions. Foster/adopter/seller applications are reviewed for eligibility; they do not themselves create case-specific adoption/foster matches or sales.
