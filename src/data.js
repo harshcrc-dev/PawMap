@@ -10,6 +10,21 @@ export const DATA = {
       "color": "#25634c",
       "icon": "♥"
     },
+    "showcase": {
+      "label": "Pet showcase",
+      "color": "#cc6d99",
+      "icon": "♥"
+    },
+    "support": {
+      "label": "Community support",
+      "color": "#ef9e7b",
+      "icon": "♥"
+    },
+    "event": {
+      "label": "Events",
+      "color": "#b17b24",
+      "icon": "calendar"
+    },
     "foster": {
       "label": "Foster",
       "color": "#785da0",
@@ -29,21 +44,6 @@ export const DATA = {
       "label": "Vets & services",
       "color": "#38668f",
       "icon": "+"
-    },
-    "showcase": {
-      "label": "Pet showcase",
-      "color": "#cc6d99",
-      "icon": "♥"
-    },
-    "event": {
-      "label": "Events",
-      "color": "#b17b24",
-      "icon": "calendar"
-    },
-    "support": {
-      "label": "Community support",
-      "color": "#ef9e7b",
-      "icon": "♥"
     }
   },
   "statuses": {
