@@ -4,3 +4,14 @@ dist/
 .env
 .env.*
 !.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+client_secret*.json
+*service-account*.json
+credentials*.json
+*.db
+*.sqlite
+*.sqlite3
