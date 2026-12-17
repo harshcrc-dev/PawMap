@@ -26,9 +26,24 @@ export const DATA = {
       "icon": "✓"
     },
     "resource": {
-      "label": "Resource",
+      "label": "Vets & services",
       "color": "#38668f",
       "icon": "+"
+    },
+    "showcase": {
+      "label": "Pet showcase",
+      "color": "#cc6d99",
+      "icon": "♥"
+    },
+    "event": {
+      "label": "Events",
+      "color": "#b17b24",
+      "icon": "calendar"
+    },
+    "support": {
+      "label": "Community support",
+      "color": "#ef9e7b",
+      "icon": "♥"
     }
   },
   "statuses": {
@@ -73,6 +88,23 @@ export const DATA = {
     "resource": [
       "Available",
       "Temporarily unavailable",
+      "Closed"
+    ],
+    "showcase": [
+      "Published",
+      "Looking for playmates",
+      "Archived"
+    ],
+    "event": [
+      "Registration open",
+      "Full",
+      "Cancelled",
+      "Completed"
+    ],
+    "support": [
+      "Needed",
+      "Partially fulfilled",
+      "Fulfilled",
       "Closed"
     ]
   },

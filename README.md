@@ -1,6 +1,6 @@
 # PawMap Bengaluru — React V5
 
-Map-first animal welfare platform: rescues, adoption, foster care, lost and found pets, welfare resources and community support. The app map uses MapLibre GL with Protomaps vector tiles read directly from a `.pmtiles` archive, falling back to CARTO Voyager and then OpenStreetMap raster tiles. No schematic map is substituted if tiles are unavailable.
+Map-first pet community platform: rescues, adoption, fostering, lost and found pets, pet showcases, community events, veterinary and welfare resources, and non-cash support. Organizations can apply for verification, host events, and review RSVP/volunteer requests. PawMap does not collect or distribute donations. The app map uses MapLibre GL with Protomaps vector tiles read directly from a `.pmtiles` archive, falling back to CARTO Voyager and then OpenStreetMap raster tiles.
 
 ## Run
 
@@ -26,11 +26,20 @@ Open the localhost URL printed by Vite. `npm run build` creates a deployable `di
 
 This source includes a basic multi-user posting backend integration (not a hosted or verified production deployment).
 
-1. Create a Supabase project. Run `supabase/schema.sql` in its SQL Editor in a new database. The SQL creates posts and public profiles, required-field checks, unique usernames, signup and author-binding triggers, and row-level security policies. Public users can read visible posts; owners can manage their posts; admins can hide/delete posts and suspend posting. Existing V3 databases require a profile backfill before applying the new foreign key. Use a fresh project for this demo. It also checks coordinate precision and payload size. Review and test policies before launch.
+1. Create a Supabase project. Run `supabase/schema.sql` in its SQL Editor in a new database. The SQL creates posts, public profiles, organization applications/memberships, event signups, required-field checks, unique usernames, signup and author-binding triggers, and row-level security policies. Public users can read visible posts and verified organizations; owners manage their posts; verified organization organizers can publish events and review signups; admins can verify organizations, moderate posts, and suspend posting. Existing V3 databases require a profile backfill before applying the new foreign key. Use a fresh project for this demo. Review and test policies before launch.
 2. Enable email/password and Google sign-in in Supabase Authentication. For Google, create a Google OAuth client and set its authorized redirect URI to `https://<your-project-ref>.supabase.co/auth/v1/callback`; enter the client ID and secret only in Supabase's Google provider settings. Configure email confirmation and allowed site URLs.
 3. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_CARTO_API_KEY` as environment variables in Vercel's project settings (for local development, put them in an ignored `.env.local`). `VITE_PROTOMAPS_URL` is optional; the app defaults to the pinned Protomaps `.pmtiles` build. The app also accepts values through `public/pawmap-config.js`; environment variables take precedence. The CARTO key is only used as a fallback and is visible in browser tile requests by design: restrict it to your production and preview hostnames in CARTO's Basemaps dashboard. **Only use the public Supabase anon/publishable key; never put a service-role or secret key in frontend code or Vercel's client-exposed `VITE_` variables.**
-4. Deploy the project on Vercel. The Vercel build reads the environment variables and the UI switches into shared mode, hiding fictional seed cases. Users sign in, publish and manage their own posts. Public users can browse without signing in. Feed refreshes every 30 seconds; it currently loads up to 1,000 latest posts.
-5. Test with two real accounts: A publishes; B can read but cannot update/delete A's posts, including direct API requests. Verify persistence after refresh and on another device. Test RLS and email confirmation before public use.
+4. Deploy the project on Vercel. The Vercel build reads the environment variables and the UI switches into shared mode, hiding fictional seed cases. Users sign in, publish and manage posts. Public users can browse without signing in. Feed refreshes every 30 seconds; it currently loads up to 1,000 latest posts.
+5. Test with two real accounts: A publishes; B can read but cannot update/delete A's posts, including direct API requests. Verify persistence after refresh and on another device. Test organization submission, admin verification, event publishing, RSVP/volunteer signup, and organizer review with real accounts. Test RLS and email confirmation before public use.
+
+### Community and organization workflows
+
+- The `/community` page lists verified organizations and upcoming events, and accepts organization applications for NGOs/shelters, veterinary clinics, feeding groups, and volunteer teams.
+- Admins review applications at `/harsh/organizations`. Verification is an explicit manual decision; do not mark an organization verified without checking its public information and legitimacy.
+- Only active members of a verified organization with an organizer role can publish its events. Users can RSVP or volunteer; signups remain pending until an organizer confirms or declines them.
+- Pet showcases, vet/service listings, and non-cash support requests are available as map post categories. Avoid publishing private addresses or personal contact details.
+- Cash donations and payment processing are intentionally disabled. No money is collected, held, or disbursed by PawMap.
+- These organization and RSVP RPCs are available only after applying the updated `supabase/schema.sql`. The current configured Supabase project has not been migrated or verified from this workspace; apply the script and test its policies before enabling organization workflows publicly.
 
 ### Private admin access
 
@@ -53,7 +62,7 @@ where p.id = u.id
 
 Confirm exactly one profile was updated. Do not put an email allowlist or service-role key in frontend code. Admins can hide/restore or delete posts and suspend/restore posting access. Suspension does not disable login or delete an account. The SQL schema restricts profile reads so admin/suspension flags are not exposed through public profile queries.
 
-Shared mode stores compressed photos within post JSON for prototype simplicity. For a real launch, move photos to object storage with strict policies, moderate uploads, add geospatial indexing/pagination, abuse prevention and rate limiting, account recovery, real case-specific messaging, notification delivery, reporting/moderation, organisation verification, and restricted coordinate sharing where appropriate. Assistance requests/bookmarks remain local; this code does not dispatch rescuers or deliver adoption applications. Exact animal coordinates are intentionally not collected into the shared database. Do not use the product as an emergency service.
+Shared mode stores compressed photos within post JSON for prototype simplicity. For a real launch, move photos to object storage with strict policies, moderate uploads, add geospatial indexing/pagination, abuse prevention and rate limiting, account recovery, case-specific messaging, notification delivery, expanded reporting/moderation, and restricted coordinate sharing where appropriate. Assistance requests/bookmarks remain local; this code does not dispatch rescuers or deliver adoption applications. Event signup requests are stored, but no external notifications are sent. Exact animal coordinates are intentionally not collected into the shared database. Do not use the product as an emergency service.
 
 ## Map and deployment
 
