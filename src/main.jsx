@@ -306,7 +306,14 @@ function CommunityQuickHub({cases,profiles,onExplore,onCreate,onOpen}){
        {posts.length?posts.slice(0,2).map(post=><button type="button" className="community-activity-card" key={post.id} onClick={()=>{setOpen(false);onOpen(post,true)}}><span className="community-activity-icon" style={{'--activity-accent':meta[post.type]?.color||'#8fdaa9'}}><I name={meta[post.type]?.icon||'paw'} size={18}/></span><span className="community-activity-copy"><small>{types[post.type]?.label||'Community post'} · {ageTime(post.updated)}</small><strong>{post.title}</strong><span>{post.area||'Bengaluru'}{post.local?' · On this device':''}</span></span><I name="chevron" size={16}/></button>):<div className="community-preview-empty"><p>No community posts yet. Start with a pet showcase, event, or request for support.</p><button type="button" className="outline" onClick={()=>{setOpen(false);onCreate()}}>Share the first post</button></div>}
       </section>
      </aside>
-     <section className="community-join community-hub-participate"><h3>Want to participate?</h3><div className="community-quick-actions"><button className="outline" onClick={()=>{setOpen(false);openRoleApplication('foster')}}><I name="home" size={15}/>Foster</button><button className="outline" onClick={()=>{setOpen(false);openRoleApplication('adopter')}}><I name="heart" size={15}/>Adopt</button><button className="outline" onClick={()=>{setOpen(false);openRoleApplication('event_host')}}><I name="activity" size={15}/>Host an event</button></div><a className="community-quick-directory" href="/community#verified-organizations"><I name="shield" size={15}/>Find verified organizations <I name="arrow" size={13}/></a><a className="community-quick-directory" href="/community#organization-apply"><I name="plus" size={15}/>List your organization <I name="arrow" size={13}/></a></section>
+     <section className="community-join community-hub-participate">
+      <h3>Want to participate?</h3>
+      <div className="community-quick-actions"><button className="outline" onClick={()=>{setOpen(false);openRoleApplication('foster')}}><I name="home" size={15}/>Foster</button><button className="outline" onClick={()=>{setOpen(false);openRoleApplication('adopter')}}><I name="heart" size={15}/>Adopt</button><button className="outline" onClick={()=>{setOpen(false);openRoleApplication('event_host')}}><I name="activity" size={15}/>Host an event</button></div>
+      <div className="community-directory-actions">
+       <a className="community-quick-directory" href="/community#verified-organizations"><I name="shield" size={15}/><span>Find verified organizations</span><I name="arrow" size={13}/></a>
+       <a className="community-quick-directory" href="/community#organization-apply"><I name="plus" size={15}/><span>List your organization</span><I name="arrow" size={13}/></a>
+      </div>
+     </section>
     </div>
    </div>
   </aside>
