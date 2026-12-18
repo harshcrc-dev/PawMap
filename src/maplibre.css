@@ -1,6 +1,7 @@
 .map-overlay{position:absolute;inset:0;z-index:2;pointer-events:none}
 .map-overlay .map-marker{pointer-events:auto}
 .map-canvas .maplibregl-canvas{outline:none}
-.map-canvas.osm-dark .maplibregl-canvas{filter:invert(1) hue-rotate(180deg) brightness(.72) saturate(.55)}
+.dark-map-app[data-map-theme] .map-canvas .maplibregl-canvas{filter:none}
+.dark-map-app[data-map-theme="dark"] .map-canvas.osm-dark .maplibregl-canvas{filter:invert(1) hue-rotate(180deg) brightness(.72) saturate(.55)}
 .map-canvas.picking .maplibregl-canvas{cursor:crosshair}
 .map-canvas.moving .maplibregl-canvas{cursor:grabbing}
